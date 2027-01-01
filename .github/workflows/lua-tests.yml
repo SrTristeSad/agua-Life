@@ -96,12 +96,14 @@ jobs:
                 assert b and b[0]>=12 and b[1]>=7 and b[2]<=180 and b[3]<=89,(row,fin,b)
           print('OK 441 separate normalized fish, 7 magic fish')
           PY
+      - name: Check Aqua sprites and catalog
+        run: lua5.4 tests/aqua.lua
       - name: Native GPU render smoke
         env:
           AGUA_RIG_SMOKE: '1'
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: timeout 50s xvfb-run -a love .
-      - name: Native clean original matrix smoke
+      - name: Native Aqua matrix smoke
         env:
           AGUA_CLEAN_SMOKE: '1'
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -131,7 +133,7 @@ jobs:
           AGUA_PLAY_SMOKE: collection
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: timeout 50s xvfb-run -a love .
-      - name: Generate honest fish quality review
+      - name: Review legacy matrix for comparison
         run: python scripts/audit_fish_art.py --output quality-review
       - name: Publish quality review (F12/F15/F21)
         uses: actions/upload-artifact@v4
@@ -140,13 +142,15 @@ jobs:
           path: quality-review/
           retention-days: 30
       - name: Build standalone LOVE game (without study-only original assets)
-        run: zip -qr agua-Life-playable.love main.lua conf.lua art/catalog.lua art/dna_visual.lua art/fish.lua art/matrix.lua art/rigged_fish.lua genetics game assets/fish/azul_rubi assets/fish/matrix/atlas_441.png assets/fish/matrix/atlas_441.json assets/fish/matrix/atlas_original_clean_4k.png assets/fish/matrix/atlas_original_clean_4k.json
+        run: zip -qr agua-Life-playable.love main.lua conf.lua art/catalog.lua art/dna_visual.lua art/fish.lua art/matrix.lua art/rigged_fish.lua genetics game assets/fish/azul_rubi assets/fish/matrix/atlas_441.png assets/fish/matrix/atlas_441.json assets/fish/matrix/atlas_original_clean_4k.png assets/fish/matrix/atlas_original_clean_4k.json assets/fish/matrix/atlas_aqua.png assets/fish/matrix/atlas_aqua.json
       - name: Verify packaged game uses corrected atlas
         run: |
           python - <<'PY'
           from zipfile import ZipFile
           with ZipFile('agua-Life-playable.love') as package:
             names=set(package.namelist())
+            assert 'assets/fish/matrix/atlas_aqua.png' in names
+            assert 'assets/fish/matrix/atlas_aqua.json' in names
             assert 'assets/fish/matrix/atlas_original_clean_4k.png' in names
             assert 'assets/fish/matrix/atlas_original_clean_4k.json' in names
             assert 'art/hd_matrix.lua' not in names

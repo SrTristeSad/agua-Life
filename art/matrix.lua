@@ -1,10 +1,10 @@
--- agua-Life | Matriz RGBA fornecida pelo usuário: 441 peixes e sete mágicos.
--- O LÖVE recorta a textura em regiões (Quads) e anima juntas em tempo real.
--- Nenhuma releitura procedural da arte: as cores/pixels são os do atlas.
+-- Atlas Aqua e versões anteriores. Os índices de DNA não mudam.
 local M={}
 local lg=love.graphics
 local JSON=require('game.json')
 local DNAVisual=require('art.dna_visual')
+local AQUA='assets/fish/matrix/atlas_aqua.png'
+local AQUA_META='assets/fish/matrix/atlas_aqua.json'
 local ORIGINAL='assets/fish/matrix/atlas_441.png'
 local ORIGINAL_META='assets/fish/matrix/atlas_441.json'
 local CLEAN='assets/fish/matrix/atlas_original_clean_4k.png'
@@ -42,6 +42,7 @@ function M.available()
  if attempted then return false end
  attempted=true
  local choices={
+  {path=AQUA,meta=AQUA_META,aw=4032,ah=2976,cw=192,ch=128,mw=576,mh=288,refined=true},
   -- Extração correta com célula exclusiva para cada corpo e cauda.
   {path=CLEAN,meta=CLEAN_META,aw=4032,ah=2220,cw=192,ch=96,mw=576,mh=204,refined=true},
   -- Compatibilidade para instalações antigas até o atlas limpo estar disponível.
@@ -57,6 +58,8 @@ function M.available()
      AW,AH,CW,CH,MW,MH=v.aw,v.ah,v.cw,v.ch,v.mw,v.mh
      refined=v.refined
      M.source=ATLAS
+     M.tileSize={CW,CH}
+     M.magicTileSize={MW,MH}
      image:setFilter('linear','linear')
      if love.filesystem.getInfo(META,'file') then
       local raw=love.filesystem.read(META)
@@ -74,6 +77,9 @@ end
 function M.isRefined()
  M.available()
  return refined
+end
+function M.isAqua()
+ return M.available() and ATLAS==AQUA
 end
 function M.isClean()
  M.available()
@@ -145,6 +151,11 @@ local function rotatePart(region,pivot,radians)
  drawRegion(region)
  lg.pop()
 end
+-- Fit taller fins in the existing catalog, aquarium and export canvas.
+local function spriteScale(scale,isMagic)
+ if ATLAS==AQUA then return (scale or 1)*(isMagic and .22 or .55) end
+ return (scale or 1)*(isMagic and .345 or 1)*(isMagic and 384/MW or 128/CW)
+end
 function M.drawStatic(spec,x,y,scale,direction,time)
  local id,isMagic=index(spec)
  if not id or not M.available() then return false end
@@ -154,7 +165,7 @@ function M.drawStatic(spec,x,y,scale,direction,time)
  lg.push('all')
  lg.setColor(1,1,1,1)
  lg.translate(x,y)
- local s=(scale or 1)*(isMagic and .345 or 1)*(isMagic and 384/MW or 128/CW)
+ local s=spriteScale(scale,isMagic)
  lg.scale((direction or 1)*s,s)
  lg.rotate(math.sin((time or 0)*2.8)*.012)
  lg.draw(IMG,parts.whole,-w*.5,-h*.5)
@@ -236,7 +247,7 @@ function M.draw(spec,x,y,scale,direction,time,health,joints)
   verts[i]={vx,vy,orig[3],orig[4]}
  end
  entry.mesh:setVertices(verts)
- local s=(scale or 1)*(isMagic and .345 or 1)*(isMagic and 384/MW or 128/CW)
+ local s=spriteScale(scale,isMagic)
  lg.push('all')
  lg.setColor(1,1,1,1)
  -- O catálogo estático mantém os pixels canônicos; nos peixes vivos,
