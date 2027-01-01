@@ -1,0 +1,308 @@
+{
+  "image": "atlas_complementar.png",
+  "grid": [
+    4,
+    4
+  ],
+  "cell": [
+    448,
+    320
+  ],
+  "size": [
+    1792,
+    1280
+  ],
+  "sprites": [
+    {
+      "id": "01_comum_C21_F17",
+      "kind": "comum",
+      "body": 21,
+      "fin": 17,
+      "frame": [
+        0,
+        0,
+        448,
+        320
+      ],
+      "bounds": [
+        74,
+        25,
+        373,
+        295
+      ]
+    },
+    {
+      "id": "02_comum_C15_F15",
+      "kind": "comum",
+      "body": 15,
+      "fin": 15,
+      "frame": [
+        448,
+        0,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        54,
+        422,
+        266
+      ]
+    },
+    {
+      "id": "03_comum_C12_F12",
+      "kind": "comum",
+      "body": 12,
+      "fin": 12,
+      "frame": [
+        896,
+        0,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        41,
+        422,
+        279
+      ]
+    },
+    {
+      "id": "04_comum_C11_F10",
+      "kind": "comum",
+      "body": 11,
+      "fin": 10,
+      "frame": [
+        1344,
+        0,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        44,
+        422,
+        275
+      ]
+    },
+    {
+      "id": "05_comum_C06_F09",
+      "kind": "comum",
+      "body": 6,
+      "fin": 9,
+      "frame": [
+        0,
+        320,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        73,
+        422,
+        246
+      ]
+    },
+    {
+      "id": "06_comum_C14_F07",
+      "kind": "comum",
+      "body": 14,
+      "fin": 7,
+      "frame": [
+        448,
+        320,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        58,
+        422,
+        262
+      ]
+    },
+    {
+      "id": "07_comum_C08_F08",
+      "kind": "comum",
+      "body": 8,
+      "fin": 8,
+      "frame": [
+        896,
+        320,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        55,
+        422,
+        264
+      ]
+    },
+    {
+      "id": "08_extra_koi_branca_vermelha",
+      "kind": "extra",
+      "frame": [
+        1344,
+        320,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        70,
+        422,
+        250
+      ]
+    },
+    {
+      "id": "09_especial_C21_F17",
+      "kind": "especial",
+      "body": 21,
+      "fin": 17,
+      "name": "Aurora das Marés",
+      "frame": [
+        0,
+        640,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        43,
+        422,
+        276
+      ]
+    },
+    {
+      "id": "10_especial_C15_F15",
+      "kind": "especial",
+      "body": 15,
+      "fin": 15,
+      "name": "Véu Violeta",
+      "frame": [
+        448,
+        640,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        26,
+        422,
+        293
+      ]
+    },
+    {
+      "id": "11_especial_C12_F12",
+      "kind": "especial",
+      "body": 12,
+      "fin": 12,
+      "name": "Rubi Solar",
+      "frame": [
+        896,
+        640,
+        448,
+        320
+      ],
+      "bounds": [
+        27,
+        25,
+        420,
+        295
+      ]
+    },
+    {
+      "id": "12_especial_C11_F10",
+      "kind": "especial",
+      "body": 11,
+      "fin": 10,
+      "name": "Pérola Antiga",
+      "frame": [
+        1344,
+        640,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        40,
+        422,
+        279
+      ]
+    },
+    {
+      "id": "13_especial_C06_F09",
+      "kind": "especial",
+      "body": 6,
+      "fin": 9,
+      "name": "Coração Azul",
+      "frame": [
+        0,
+        960,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        41,
+        422,
+        278
+      ]
+    },
+    {
+      "id": "14_especial_C14_F07",
+      "kind": "especial",
+      "body": 14,
+      "fin": 7,
+      "name": "Sombra Pintada",
+      "frame": [
+        448,
+        960,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        56,
+        422,
+        263
+      ]
+    },
+    {
+      "id": "15_especial_C08_F08",
+      "kind": "especial",
+      "body": 8,
+      "fin": 8,
+      "name": "Sol Dourado",
+      "frame": [
+        896,
+        960,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        42,
+        422,
+        277
+      ]
+    },
+    {
+      "id": "16_extra_peixe_dourado_tricolor",
+      "kind": "extra",
+      "frame": [
+        1344,
+        960,
+        448,
+        320
+      ],
+      "bounds": [
+        26,
+        30,
+        422,
+        289
+      ]
+    }
+  ]
+}

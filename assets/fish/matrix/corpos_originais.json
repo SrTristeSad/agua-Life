@@ -1,0 +1,374 @@
+{
+  "image": "corpos_originais.png",
+  "grid": [
+    7,
+    3
+  ],
+  "cell": [
+    384,
+    256
+  ],
+  "size": [
+    2688,
+    768
+  ],
+  "sprites": [
+    {
+      "id": "01_original_C01",
+      "kind": "original",
+      "body": 1,
+      "frame": [
+        0,
+        0,
+        384,
+        256
+      ],
+      "bounds": [
+        48,
+        36,
+        335,
+        220
+      ]
+    },
+    {
+      "id": "02_original_C02",
+      "kind": "original",
+      "body": 2,
+      "frame": [
+        384,
+        0,
+        384,
+        256
+      ],
+      "bounds": [
+        53,
+        59,
+        331,
+        197
+      ]
+    },
+    {
+      "id": "03_original_C03",
+      "kind": "original",
+      "body": 3,
+      "frame": [
+        768,
+        0,
+        384,
+        256
+      ],
+      "bounds": [
+        57,
+        35,
+        327,
+        220
+      ]
+    },
+    {
+      "id": "04_original_C04",
+      "kind": "original",
+      "body": 4,
+      "frame": [
+        1152,
+        0,
+        384,
+        256
+      ],
+      "bounds": [
+        40,
+        44,
+        344,
+        211
+      ]
+    },
+    {
+      "id": "05_original_C05",
+      "kind": "original",
+      "body": 5,
+      "frame": [
+        1536,
+        0,
+        384,
+        256
+      ],
+      "bounds": [
+        38,
+        47,
+        345,
+        208
+      ]
+    },
+    {
+      "id": "06_original_C06",
+      "kind": "original",
+      "body": 6,
+      "frame": [
+        1920,
+        0,
+        384,
+        256
+      ],
+      "bounds": [
+        34,
+        61,
+        350,
+        194
+      ]
+    },
+    {
+      "id": "07_original_C07",
+      "kind": "original",
+      "body": 7,
+      "frame": [
+        2304,
+        0,
+        384,
+        256
+      ],
+      "bounds": [
+        41,
+        52,
+        342,
+        204
+      ]
+    },
+    {
+      "id": "08_original_C08",
+      "kind": "original",
+      "body": 8,
+      "frame": [
+        0,
+        256,
+        384,
+        256
+      ],
+      "bounds": [
+        40,
+        47,
+        344,
+        209
+      ]
+    },
+    {
+      "id": "09_original_C09",
+      "kind": "original",
+      "body": 9,
+      "frame": [
+        384,
+        256,
+        384,
+        256
+      ],
+      "bounds": [
+        41,
+        37,
+        342,
+        218
+      ]
+    },
+    {
+      "id": "10_original_C10",
+      "kind": "original",
+      "body": 10,
+      "frame": [
+        768,
+        256,
+        384,
+        256
+      ],
+      "bounds": [
+        47,
+        61,
+        337,
+        194
+      ]
+    },
+    {
+      "id": "11_original_C11",
+      "kind": "original",
+      "body": 11,
+      "frame": [
+        1152,
+        256,
+        384,
+        256
+      ],
+      "bounds": [
+        57,
+        48,
+        326,
+        208
+      ]
+    },
+    {
+      "id": "12_original_C12",
+      "kind": "original",
+      "body": 12,
+      "frame": [
+        1536,
+        256,
+        384,
+        256
+      ],
+      "bounds": [
+        33,
+        35,
+        351,
+        221
+      ]
+    },
+    {
+      "id": "13_original_C13",
+      "kind": "original",
+      "body": 13,
+      "frame": [
+        1920,
+        256,
+        384,
+        256
+      ],
+      "bounds": [
+        43,
+        54,
+        340,
+        201
+      ]
+    },
+    {
+      "id": "14_original_C14",
+      "kind": "original",
+      "body": 14,
+      "frame": [
+        2304,
+        256,
+        384,
+        256
+      ],
+      "bounds": [
+        27,
+        40,
+        357,
+        215
+      ]
+    },
+    {
+      "id": "15_original_C15",
+      "kind": "original",
+      "body": 15,
+      "frame": [
+        0,
+        512,
+        384,
+        256
+      ],
+      "bounds": [
+        29,
+        37,
+        354,
+        218
+      ]
+    },
+    {
+      "id": "16_original_C16",
+      "kind": "original",
+      "body": 16,
+      "frame": [
+        384,
+        512,
+        384,
+        256
+      ],
+      "bounds": [
+        38,
+        60,
+        345,
+        195
+      ]
+    },
+    {
+      "id": "17_original_C17",
+      "kind": "original",
+      "body": 17,
+      "frame": [
+        768,
+        512,
+        384,
+        256
+      ],
+      "bounds": [
+        22,
+        70,
+        361,
+        185
+      ]
+    },
+    {
+      "id": "18_original_C18",
+      "kind": "original",
+      "body": 18,
+      "frame": [
+        1152,
+        512,
+        384,
+        256
+      ],
+      "bounds": [
+        53,
+        36,
+        330,
+        219
+      ]
+    },
+    {
+      "id": "19_original_C19",
+      "kind": "original",
+      "body": 19,
+      "frame": [
+        1536,
+        512,
+        384,
+        256
+      ],
+      "bounds": [
+        59,
+        38,
+        325,
+        217
+      ]
+    },
+    {
+      "id": "20_original_C20",
+      "kind": "original",
+      "body": 20,
+      "frame": [
+        1920,
+        512,
+        384,
+        256
+      ],
+      "bounds": [
+        41,
+        72,
+        342,
+        184
+      ]
+    },
+    {
+      "id": "21_original_C21",
+      "kind": "original",
+      "body": 21,
+      "frame": [
+        2304,
+        512,
+        384,
+        256
+      ],
+      "bounds": [
+        73,
+        18,
+        310,
+        237
+      ]
+    }
+  ]
+}
