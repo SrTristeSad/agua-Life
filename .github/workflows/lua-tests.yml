@@ -97,7 +97,9 @@ jobs:
           print('OK 441 separate normalized fish, 7 magic fish')
           PY
       - name: Check Aqua sprites and catalog
-        run: lua5.4 tests/aqua.lua
+        run: |
+          lua5.4 tests/aqua.lua
+          lua5.4 tests/collection.lua
       - name: Native GPU render smoke
         env:
           AGUA_RIG_SMOKE: '1'
@@ -142,13 +144,17 @@ jobs:
           path: quality-review/
           retention-days: 30
       - name: Build standalone LOVE game (without study-only original assets)
-        run: zip -qr agua-Life-playable.love main.lua conf.lua art/catalog.lua art/dna_visual.lua art/fish.lua art/matrix.lua art/rigged_fish.lua genetics game assets/fish/azul_rubi assets/fish/matrix/atlas_441.png assets/fish/matrix/atlas_441.json assets/fish/matrix/atlas_original_clean_4k.png assets/fish/matrix/atlas_original_clean_4k.json assets/fish/matrix/atlas_aqua.png assets/fish/matrix/atlas_aqua.json
+        run: zip -qr agua-Life-playable.love main.lua conf.lua art/catalog.lua art/collection.lua art/dna_visual.lua art/fish.lua art/matrix.lua art/rigged_fish.lua genetics game assets/fish/azul_rubi assets/fish/matrix/atlas_441.png assets/fish/matrix/atlas_441.json assets/fish/matrix/atlas_original_clean_4k.png assets/fish/matrix/atlas_original_clean_4k.json assets/fish/matrix/atlas_aqua.png assets/fish/matrix/atlas_aqua.json assets/fish/matrix/atlas_complementar.png assets/fish/matrix/atlas_complementar.json assets/fish/matrix/corpos_originais.png assets/fish/matrix/corpos_originais.json
       - name: Verify packaged game uses corrected atlas
         run: |
           python - <<'PY'
           from zipfile import ZipFile
           with ZipFile('agua-Life-playable.love') as package:
             names=set(package.namelist())
+            assert 'art/collection.lua' in names
+            for sheet in ('atlas_complementar', 'corpos_originais'):
+              for ext in ('png', 'json'):
+                assert f'assets/fish/matrix/{sheet}.{ext}' in names
             assert 'assets/fish/matrix/atlas_aqua.png' in names
             assert 'assets/fish/matrix/atlas_aqua.json' in names
             assert 'assets/fish/matrix/atlas_original_clean_4k.png' in names

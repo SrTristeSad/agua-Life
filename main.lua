@@ -2,6 +2,7 @@
 local C=require('art.catalog')
 local Art=require('art.fish')
 local Matrix=require('art.matrix')
+local Gallery=require('art.collection')
 local Rig=require('art.rigged_fish')
 local DNA=require('genetics.dna')
 local Health=require('genetics.health')
@@ -22,7 +23,12 @@ local autosave=0
 local message='Selecione um peixe para começar.'
 local messageTime=0
 local joints=false
-local collectionFocus={body=1,fin=1}
+local collectionFocus={body=1,fin=1,page='grid',pairs=1,bodies=1}
+local function focusedSprite()
+ local f=collectionFocus
+ if f.page=='grid' then return Gallery.common(f.body,f.fin) end
+ return Gallery.page(f.page)[f[f.page]]
+end
 local labPreview={id=nil,palette=nil,pattern=nil}
 local buttons={}
 local uiError=false
@@ -120,11 +126,12 @@ end
 -- Exporta EXATAMENTE os pixels desenhados pelo LÖVE para corrigir uma
 -- combinação específica sem reconstruir as demais 440 células.
 local function exportSelectedFish()
- local spec,tag
+ local spec,tag,sprite
  if screen=='collection' then
   local c,f=collectionFocus.body,collectionFocus.fin
   spec=C.get(c,f,(c-1)%12+1,(c-1)%6+1)
-  tag=string.format('C%02d_F%02d',c,f)
+  sprite=focusedSprite()
+  tag=sprite and sprite.id or string.format('C%02d_F%02d',c,f)
  else
   local fish=activeFish()
   if not fish then return announce('Selecione um peixe ou abra a Coleção [5].') end
@@ -135,7 +142,12 @@ local function exportSelectedFish()
  g.push('all')
  g.setCanvas(canvas)
  g.clear(0,0,0,0)
- local ok,drawn=pcall(Matrix.draw,spec,256,128,3.2,1,0,nil,false)
+ local ok,drawn
+ if sprite then
+  ok,drawn=pcall(Matrix.drawPortrait,sprite,256,128,Gallery.scale(sprite,460,212),0)
+ else
+  ok,drawn=pcall(Matrix.draw,spec,256,128,3.2,1,0,nil,false)
+ end
  g.setCanvas()
  g.pop()
  if not ok or not drawn then
@@ -271,26 +283,72 @@ local function clickFish(f)
   announce('Peixe #'..f.id..' selecionado.')
  end
 end
+local function showPair(sprite)
+ collectionFocus.page='pairs'
+ collectionFocus.pairs=sprite.index
+end
+local function sheetSidebar(sprite)
+ local f=collectionFocus
+ local name=sprite.name or C.bodies[sprite.body].name
+ local titles={original='Corpo original',comum='Versão comum',especial='Peixe especial',extra='Peixe extra'}
+ text(titles[sprite.kind],869,154,small,174,224,228)
+ text(name,869,181,titleFont,255,226,152)
+ rect(866,224,271,202,12,19,77,100)
+ Matrix.drawPortrait(sprite,1000,325,Gallery.scale(sprite,243,166),clock)
+ if sprite.partner then
+  text(string.format('C%02d + F%02d',sprite.body,sprite.fin),870,440,font)
+  text('Cauda: '..C.fins[sprite.fin].name,870,467,small)
+  addButton(sprite.kind=='comum' and 'Ver especial' or 'Ver versão comum',866,501,269,34,function()
+   showPair(sprite.partner)
+  end)
+ elseif sprite.kind=='original' then
+  text('C'..sprite.body..' com a cauda natural',870,445,small)
+  addButton('Ver combinações deste corpo',866,501,269,34,function()
+   f.body=sprite.body;f.page='grid'
+  end)
+ else
+  text('Ilustração extra da coleção',870,447,small)
+  text('Sem código de cruzamento',870,471,small,181,217,220)
+ end
+ local function step(d)
+  f[f.page]=C.wrap(f[f.page]+d,#Gallery.page(f.page))
+ end
+ addButton('Anterior',866,548,129,36,function()step(-1)end)
+ addButton('Próximo',1005,548,130,36,function()step(1)end)
+ addButton('Exportar PNG [F10]',866,594,269,36,exportSelectedFish)
+ addButton(Matrix.isSharp() and 'Nitidez alta [V]' or 'Nitidez suave [V]',866,641,269,35,function()
+  Matrix.setSharpness(not Matrix.isSharp())
+ end,Matrix.isSharp())
+end
 local function sidebar()
  rect(849,135,304,564,14,40,56,16)
  if screen=='collection' then
+  local sprite=focusedSprite()
+  if collectionFocus.page~='grid' then return sheetSidebar(sprite) end
   local body,fin=collectionFocus.body,collectionFocus.fin
   local spec=C.get(body,fin,(body-1)%12+1,(body-1)%6+1)
   local rare=world:magicFor(spec)
   local seen=world.s.discovered[body..'-'..fin]
-  text('AMPLIAR COMBINACAO',867,151,titleFont)
+  text('Combinação',867,151,titleFont)
   text('C'..body..' + F'..fin,870,188,titleFont,255,226,152)
   rect(866,224,271,202,12,19,77,100)
-  if not Matrix.draw(spec,1000,325,2.8,1,clock,nil,joints) then
+  if sprite then
+   Matrix.drawPortrait(sprite,1000,325,Gallery.scale(sprite,243,166),clock)
+  elseif not Matrix.draw(spec,1000,325,2.8,1,clock,nil,joints) then
    drawFish(spec,1000,325,1.6,1,clock)
   end
   local bodyName=C.bodies[body].name
   local finName=C.fins[fin].name
   text('Corpo: '..bodyName,869,442,small)
   text('Barbatanas: '..finName,869,463,small)
-  text(rare and ('ESPECIAL: '..rare.name) or
-   (seen and 'Ja descoberto nesta partida' or 'Ainda nao descoberto'),
-   868,497,small,rare and 255 or 181,rare and 215 or 225,rare and 151 or 226)
+  if sprite and sprite.partner then
+   addButton('Ver especial: '..sprite.partner.name,866,494,267,36,function()
+    showPair(sprite.partner)
+   end)
+  else
+   text(rare and ('Especial: '..rare.name) or
+    (seen and 'Já descoberto nesta partida' or 'Ainda não descoberto'),868,497,small,181,225,226)
+  end
   addButton('C anterior',865,543,129,37,function()
    collectionFocus.body=C.wrap(collectionFocus.body-1,21)
   end)
@@ -437,10 +495,40 @@ local function lab()
  text('Como cruzar: no aquario, selecione um adulto e clique em Cruzar.',73,594,small)
  text('Depois clique em outro adulto. O nascimento leva quatro ciclos (~24 s).',73,620,small,186,221,220)
 end
+local function drawSheet(page)
+ local items=Gallery.page(page)
+ local cols=page=='pairs' and 4 or 7
+ local dx,dy=770/cols,480/(#items/cols)
+ for i,item in ipairs(items) do
+  local x=44+((i-1)%cols)*dx
+  local y=193+math.floor((i-1)/cols)*dy
+  local active=i==collectionFocus[page]
+  rect(x,y,dx-6,dy-6,active and 31 or 14,active and 102 or 70,active and 116 or 89,8)
+  if active then
+   setColor(255,220,140);g.setLineWidth(2)
+   g.rectangle('line',x,y,dx-6,dy-6,8,8)
+  end
+  Gallery.thumbnail(item,x+(dx-6)/2,y+(dy-30)/2,dx-20,dy-44)
+  local label=item.name or (item.fin and ('Comum  C'..item.body..' + F'..item.fin) or C.bodies[item.body].name)
+  center(label,x,y+dy-29,dx-6,fontTiny,active and 255 or 203,active and 223 or 235,active and 152 or 241)
+  local selected=i
+  buttons[#buttons+1]={x=x,y=y,w=dx-6,h=dy-6,action=function()collectionFocus[page]=selected end}
+ end
+end
 local function collection()
  rect(27,135,801,564,12,24,65,86)
- text('CATALOGO GENETICO  -  21 CORPOS x 21 CAUDAS',46,148,titleFont,219,243,242)
- text(Matrix.isAqua() and 'AQUA' or 'BASE',36,180,fontTiny,155,221,218)
+ local f=collectionFocus
+ addButton('Combinações',43,143,145,32,function()f.page='grid'end,f.page=='grid')
+ addButton('Especiais e extras',196,143,175,32,function()
+  if Gallery.page('pairs') then f.page='pairs' else announce('Matriz complementar indisponível.') end
+ end,f.page=='pairs')
+ addButton('Corpos originais',379,143,159,32,function()
+  if Gallery.page('bodies') then f.page='bodies' else announce('Corpos originais indisponíveis.') end
+ end,f.page=='bodies')
+ if f.page~='grid' then
+  text(f.page=='pairs' and '7 pares e 2 extras' or '21 corpos',592,152,small,254,222,159)
+  return drawSheet(f.page)
+ end
  local count=0;for _,seen in pairs(world.s.discovered) do if seen then count=count+1 end end
  text('Descobertos: '..count..'/441',585,155,small,254,222,159)
  local x0=76;local y0=204;local dx=35.0;local dy=21.1
@@ -461,7 +549,10 @@ local function collection()
     g.setLineWidth(1.5)
     g.rectangle('line',x-17,y-11,34,22,4,4)
    end
-   if not Matrix.drawStatic(spec,x,y,.33,1,clock*.24+body*.15) then
+   local common=Gallery.common(body,tail)
+   if common then
+    Gallery.thumbnail(common,x,y,31,18)
+   elseif not Matrix.drawStatic(spec,x,y,.33,1,clock*.24+body*.15) then
     Art.draw(spec,x,y,.185,1,clock*2+body*.15)
    end
    local row,col=body,tail
@@ -743,6 +834,9 @@ function love.draw()
  if screen=='title' or not world then drawHome() else frame() end
  if modal then overlay() end
  g.pop()
+ if os.getenv('AGUA_PLAY_SMOKE')=='collection' and love.filesystem.getInfo('tests/collection_native.lua') then
+  require('tests.collection_native')(function() buttons={};frame() end,collectionFocus,focusedSprite,exportSelectedFish,world)
+ end
  if os.getenv('AGUA_PLAY_SMOKE') then
   print('OK graphics: playable '..screen)
   love.event.quit(0)

@@ -180,12 +180,11 @@ local divisionsX,divisionsY=18,10
 local function between(v,a,b)
  return math.max(a,math.min(b,v))
 end
-local function makeMesh(indexValue,isMagic)
- local tx,ty,w,h=tile(indexValue,isMagic)
- local b=measure(indexValue,isMagic,w,h)
+local function makeMesh(image,tx,ty,w,h,b)
+ local aw,ah=image:getWidth(),image:getHeight()
  local vertices={}
  local function append(x,y)
-  vertices[#vertices+1]={x,y,(tx+x)/AW,(ty+y)/AH}
+  vertices[#vertices+1]={x,y,(tx+x)/aw,(ty+y)/ah}
  end
  for iy=0,divisionsY-1 do
   local y0=iy*h/divisionsY
@@ -198,11 +197,9 @@ local function makeMesh(indexValue,isMagic)
   end
  end
  local m=lg.newMesh(vertices,'triangles','dynamic')
- m:setTexture(IMG)
- local item={mesh=m,base=vertices,bounds=b,w=w,h=h,
+ m:setTexture(image)
+ return {mesh=m,base=vertices,bounds=b,w=w,h=h,aw=aw,ah=ah,
   tx=tx,ty=ty,count=#vertices}
- skeletal[indexValue]=item
- return item
 end
 function M.pose(t,health)
  t=tonumber(t) or 0
@@ -235,10 +232,7 @@ local function moveVertex(x,y,b,pose)
  displacementY=displacementY+pose.ventral*sy*.50*ventral
  return x+displacementX,y+displacementY
 end
-function M.draw(spec,x,y,scale,direction,time,health,joints)
- local id,isMagic=index(spec)
- if not id or not M.available() then return false end
- local entry=skeletal[id] or makeMesh(id,isMagic)
+local function animate(entry,spec,x,y,s,direction,time,health,pivots)
  local pose=M.pose(time,health)
  local b=entry.bounds
  local verts={}
@@ -247,20 +241,18 @@ function M.draw(spec,x,y,scale,direction,time,health,joints)
   verts[i]={vx,vy,orig[3],orig[4]}
  end
  entry.mesh:setVertices(verts)
- local s=spriteScale(scale,isMagic)
  lg.push('all')
  lg.setColor(1,1,1,1)
  -- O catálogo estático mantém os pixels canônicos; nos peixes vivos,
  -- alelos de paleta/estampa alteram apenas o fenótipo visual.
- local shader=DNAVisual.getShader(spec,entry.tx,entry.ty,entry.w,entry.h,AW,AH)
+ local shader=DNAVisual.getShader(spec,entry.tx,entry.ty,entry.w,entry.h,entry.aw,entry.ah)
  if shader then lg.setShader(shader) end
  lg.translate(x,y+pose.bob*s)
  lg.scale((direction or 1)*s,s)
  lg.rotate(pose.body)
  lg.translate(-entry.w*.5,-entry.h*.5)
  lg.draw(entry.mesh)
- if joints then
-  local pivots=fragments(id,isMagic).pivots
+ if pivots then
   for _,p in pairs(pivots) do
    lg.setColor(1,.86,.28,.95)
    lg.setLineWidth(1.2)
@@ -269,6 +261,25 @@ function M.draw(spec,x,y,scale,direction,time,health,joints)
  end
  lg.pop()
  return true
+end
+function M.draw(spec,x,y,scale,direction,time,health,joints)
+ local id,isMagic=index(spec)
+ if not id or not M.available() then return false end
+ if not skeletal[id] then
+  local tx,ty,w,h=tile(id,isMagic)
+  skeletal[id]=makeMesh(IMG,tx,ty,w,h,measure(id,isMagic,w,h))
+ end
+ local pivots=joints and fragments(id,isMagic).pivots
+ return animate(skeletal[id],spec,x,y,spriteScale(scale,isMagic),direction,time,health,pivots)
+end
+-- Mesma animação do aquário. A galeria conserva as cores da folha.
+local neutral={body=1,palette=1,pattern=1}
+function M.drawPortrait(item,x,y,scale,time)
+ if not item.meshEntry then
+  local f=item.frame
+  item.meshEntry=makeMesh(item.image,f[1],f[2],f[3],f[4],item.bounds)
+ end
+ return animate(item.meshEntry,neutral,x,y,scale,1,time)
 end
 -- Os mesmos recortes RGBA permanecem disponíveis no Ateliê para
 -- visualizar as peças separadas, sem convertê-las em sprites fictícios.
